@@ -41,7 +41,7 @@ function demo(ai){const x=gen(ai?555:777,ai);setFile({name:ai?"demo_clip_a.wav":
 function wave(x){const c=$("#wave"),w=c.width=c.clientWidth*2,h=c.height=80,g=c.getContext("2d");g.clearRect(0,0,w,h);g.fillStyle=css("--ink");const bars=Math.floor(w/8);
 for(let i=0;i<bars;i++){const s=Math.floor(i/bars*x.length);let m=0;for(let k=0;k<400&&s+k<x.length;k+=8)m=Math.max(m,Math.abs(x[s+k]));const bh=Math.max(4,m*h*1.6);g.fillRect(i*8,(h-bh)/2,3,bh)}}
 function heat(F){const c=$("#mfcc"),w=c.width=c.clientWidth*2,h=c.height=140,g=c.getContext("2d"),T=F.length,dark=isDark();
-for(let k=0;k<NC;k++){const col=F.map(r=>r[k]),mn=Math.min(...col),mx=Math.max(...col);col.forEach((v,t)=>{const u=(v-mn)/(mx-mn||1);g.fillStyle=`hsl(${330-u*20},${dark?60+u*35:70+u*25}%,${dark?10+u*55:94-u*48}%)`;g.fillRect(t*w/T,k*h/NC,w/T+1,h/NC+1)})}}
+for(let k=0;k<NC;k++){const col=F.map(r=>r[k]),mn=Math.min(...col),mx=Math.max(...col);col.forEach((v,t)=>{const u=(v-mn)/(mx-mn||1);g.fillStyle=`hsl(${HUE()-u*20},${dark?60+u*35:70+u*25}%,${dark?10+u*55:94-u*48}%)`;g.fillRect(t*w/T,k*h/NC,w/T+1,h/NC+1)})}}
 function stop(){if(node){try{node.stop()}catch(e){}node=null}$("#play").textContent="▶"}
 /* actions */
 $("#analyze").onclick=async()=>{const b=$("#analyze");b.disabled=true;b.querySelector("span").textContent="Analyzing…";await sleep(700);const r=predict(cur.x),ai=r.p>=.5,top=Math.round(Math.max(r.p,1-r.p)*100);
@@ -62,3 +62,10 @@ try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")root.datase
 $("#theme").onclick=()=>{const t=isDark()?"light":"dark";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}applyTheme()};
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme);
 applyTheme();
+
+/* accent picker */
+const HUE=()=>({purple:285,blue:215,red:24,yellow:50})[root.dataset.accent]||330;
+(function(){const C={pink:"#ff4fa3",purple:"#a371ff",blue:"#3b9cff",red:"#ff4545",yellow:"#ffd028"},p=$("#pick");
+function set(k){if(k==="pink")delete root.dataset.accent;else root.dataset.accent=k;try{localStorage.setItem("accent",k)}catch(e){}p.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.c===k));if(cur&&lastF&&!$("#v-result").classList.contains("hide"))heat(lastF)}
+Object.keys(C).forEach(k=>{const b=document.createElement("button");b.dataset.c=k;b.title=k;b.setAttribute("aria-label",k+" theme");b.style.background=C[k];b.onclick=()=>set(k);p.appendChild(b)});
+let s="pink";try{s=localStorage.getItem("accent")||"pink"}catch(e){}set(C[s]?s:"pink")})();
